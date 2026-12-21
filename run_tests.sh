@@ -1,12 +1,5 @@
 #!/bin/bash
 # run_tests.sh - chay toan bo bo test sbpipe, ma thoat 0 khi tat ca dat.
-#
-#   sudo ./run_tests.sh [--capacity N] [--stress-secs S] [--module path.ko]
-#                       [--only "T04 T07 T14"]
-#
-# Ket qua: logs/results_table.tex (bang cho bao cao), logs/last_run.log (log), logs/dmesg_full.txt (dmesg nguyen ven),
-#          logs/dmesg_since_marker.txt (nhat ky lan test), logs/results_rows.tex (bang cho bao cao),
-#          logs/platform.txt (thong tin nen tang).
 cd "$(dirname "$0")" || exit 2
 
 CAP=4096; SECS=60; MODULE=./sbpipe.ko; ONLY=""
