@@ -147,37 +147,21 @@ t13() {
 }
 
 want T13 && t13
-
-# bang day du cho bao cao LaTeX (tabular, \input mot lan)
-{
-	echo '\begin{center}\small'
-	echo '\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm} l >{\raggedright\arraybackslash}p{9.6cm}}'
-	echo '\toprule'
-	echo 'Test & Kết quả & Bằng chứng \\'
-	echo '\midrule'
-	cat "$LOGDIR/results_rows.tex"
-	echo '\bottomrule'
-	echo '\end{tabular}'
-	echo '\end{center}'
-} > "$LOGDIR/results_table.tex"
-
 rmmod sbpipe 2>/dev/null
 printf '%s failed=%d\n' "$END" "$NFAIL" > /dev/kmsg || exit 2
 dmesg > "$LOGDIR/dmesg_full.txt" || exit 2
 awk -v begin="$MARK" -v end="$END" '
-	index($0, begin) { capturing = 1 }
-	capturing { print }
-	capturing && index($0, end) { complete = 1; exit }
-	END { if (!complete) exit 1 }
+    index($0, begin) { capturing = 1 }
+    capturing { print }
+    capturing && index($0, end) { complete = 1; exit }
+    END { if (!complete) exit 1 }
 ' "$LOGDIR/dmesg_full.txt" > "$LOGDIR/dmesg_since_marker.txt" || {
-	echo "Khong thu duoc day du dmesg cua lan test" >&2
-	exit 2
+    echo "Khong thu duoc day du dmesg cua lan test" >&2
+    exit 2
 }
-head -15 "$LOGDIR/dmesg_since_marker.txt" > "$LOGDIR/dmesg_excerpt.txt"
 
 echo
 echo "================ TONG KET ================"
-echo "Nhat ky: $LOGDIR/dmesg_since_marker.txt"
 echo "So test that bai: $NFAIL"
 [ "$NFAIL" -eq 0 ] && echo "KET QUA: TAT CA DAT" || echo "KET QUA: CO TEST KHONG DAT"
 sync; sleep 0.3
