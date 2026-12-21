@@ -100,28 +100,7 @@ static inline bool sb_writable(struct sbpipe_dev *d, size_t need)
 /*
  * Cho den khi doc/ghi duoc.  Vao: dang giu lock.  Ra: 0 va dang giu lock
  * (de nguoi goi kiem tra lai dieu kien), hoac -ERESTARTSYS va KHONG giu lock.
- *
- * Phien ban dung: nha lock truoc khi ngu (khong ngu khi giu lock).
- * Phien ban loi SBPIPE_BUG_SLEEP_LOCK: ngu KHI DANG GIU mutex.  De may khong
- * bi treo vinh vien (close() dung mutex_lock khong ngat duoc), thoi gian ngu
- * duoc gioi han 3 giay roi nha lock 1 ms cho nguoi khac.
  */
-#ifdef SBPIPE_BUG_SLEEP_LOCK
-#define SB_WAIT(d, wqh, cond)                                              \
-({                                                                         \
-	long __r = wait_event_interruptible_timeout((wqh), (cond), 3 * HZ);   \
-	int __ret = 0;                                                     \
-	sb_unlock(d);                                                      \
-	if (__r < 0) {                                                     \
-		__ret = -ERESTARTSYS;                                      \
-	} else {                                                           \
-		msleep(1);                                                 \
-		if (sb_lock(d))                                            \
-			__ret = -ERESTARTSYS;                              \
-	}                                                                  \
-	__ret;                                                             \
-})
-#else
 #define SB_WAIT(d, wqh, cond)                                              \
 ({                                                                         \
 	int __ret = 0;                                                     \
@@ -132,7 +111,6 @@ static inline bool sb_writable(struct sbpipe_dev *d, size_t need)
 		__ret = -ERESTARTSYS;                                      \
 	__ret;                                                             \
 })
-#endif
 
 static int sbpipe_wait_readable(struct sbpipe_dev *d)
 {
